@@ -12,7 +12,18 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ============================ 1. DİL ============================ */
+  /* Adresteki dil her seyi yener: ?lang=en veya #lang=en. Paylasilan bir
+     baglanti, karsi tarafin tarayici dilinden ve kayitli tercihinden
+     bagimsiz olarak istenen dilde acilsin diye. */
+  function urlLang() {
+    var m = (location.search + location.hash).toLowerCase()
+      .match(/[?&#]lang=(en|tr)(?![a-z])/);
+    return m ? m[1] : null;
+  }
+
   function readLang() {
+    var u = urlLang();
+    if (u) return u;
     try {
       var v = localStorage.getItem('bm-lang');
       if (v === 'en' || v === 'tr') return v;
@@ -119,6 +130,21 @@
       stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
   }
+
+  /* Panel icindeki "#sancaktepe" bagi gizli bir panele gidiyor; hash tek
+     basina yetmiyor, dogru sekmeyi de acmak gerekiyor. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-goto]');
+    if (!a) return;
+    var id = a.getAttribute('data-goto');
+    for (var n = 0; n < panels.length; n++) {
+      if (panels[n].id === id) {
+        e.preventDefault();
+        select(n, { scroll: true, hash: true });
+        return;
+      }
+    }
+  });
 
   rows.forEach(function (r, i) {
     r.addEventListener('click', function () { select(i, { scroll: true, hash: true }); });
